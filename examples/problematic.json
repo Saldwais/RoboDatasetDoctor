@@ -1,0 +1,7 @@
+{
+  "frames": [
+    {"episode": "demo-01", "frame": 0, "timestamp": 0.0, "cameras": {"front": "front/000.png", "side": "side/000.png"}, "actions": {"joint_a": 0.1, "joint_b": 0.2}},
+    {"episode": "demo-01", "frame": 2, "timestamp": 0.5, "cameras": {"front": "front/002.png"}, "actions": {"joint_a": 1.5}},
+    {"episode": "demo-01", "frame": 2, "timestamp": 0.5, "cameras": {"front": "front/002.png", "side": "side/002.png"}, "actions": {"joint_a": 0.1, "joint_b": "bad"}}
+  ]
+}

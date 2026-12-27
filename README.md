@@ -1,6 +1,8 @@
 # RoboDatasetDoctor
 
-![RoboDatasetDoctor marketing illustration](docs/marketing/project-cover.jpg)
+[![RoboDatasetDoctor project showcase and documented evidence](docs/marketing/project-evidence.jpg)](https://github.com/Saldwais/RoboDatasetDoctor/blob/main/validation/aloha-static-battery.md)
+
+**[Explore the documented evidence](https://github.com/Saldwais/RoboDatasetDoctor/blob/main/validation/aloha-static-battery.md)** · [View original project artwork](docs/marketing/project-cover.jpg)
 
 **Catch bad robot demonstration metadata before training.**
 

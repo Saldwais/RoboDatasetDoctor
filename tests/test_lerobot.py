@@ -24,6 +24,28 @@ class Preflight(unittest.TestCase):
         self.assertEqual(r["summary"]["total"],0)
         self.assertEqual(r["lerobot_v3"]["valid_video_metadata_ranges"],2)
         self.assertFalse(r["lerobot_v3"]["camera_files_verified"])
+    def test_grouped_motor_names(self):
+        f,e,i=fixture()
+        for k in ("action", "observation.state"):
+            i["features"][k]["names"]={"motors":i["features"][k]["names"]}
+        r=preflight(f,e,i)
+        self.assertEqual(r["summary"]["total"],0)
+        self.assertEqual(r["lerobot_v3"]["declared_action_channels"],["a","b"])
+        self.assertEqual(r["lerobot_v3"]["state_vector_channels"],["s"])
+        self.assertIsInstance(i["features"]["action"]["names"],dict)
+    def test_invalid_grouped_motor_names(self):
+        for names in ({"motors":["a"]},{"motors":["a","a"]},
+                      {"motors":["a",2]},{"motors":["a"," "]},
+                      {"motors":["a","b"],"other":[]},{"other":["a","b"]},
+                      {"motors":{"nested":["a","b"]}}):
+            with self.subTest(names=names):
+                f,e,i=fixture()
+                i["features"]["action"]["names"]=names
+                with self.assertRaises(InputError): preflight(f,e,i)
+    def test_invalid_grouped_state_names(self):
+        f,e,i=fixture()
+        i["features"]["observation.state"]["names"]={"motors":["x","y"]}
+        with self.assertRaises(InputError): preflight(f,e,i)
     def test_missing_frame(self):
         f,e,i=fixture();del f[1];c=self.codes(f,e,i);self.assertIn("FRAME_TOTAL_MISMATCH",c);self.assertIn("EPISODE_RANGE_MISMATCH",c)
     def test_action_shape_extra(self):

@@ -17,6 +17,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("manifest", type=Path, help="CSV or JSON manifest")
+    parser.add_argument("--lerobot-v3-info", type=Path, help="LeRobot v3 info.json, complete single-shard preflight")
+    parser.add_argument("--lerobot-v3-episodes", type=Path, help="LeRobot v3 complete episode metadata Parquet")
     parser.add_argument("--camera", action="append", default=[], metavar="NAME",
                         help="required camera reference, repeat for each camera")
     parser.add_argument("--action", action="append", default=[], metavar="NAME",
@@ -30,7 +32,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = Config(tuple(args.camera), tuple(args.action), args.max_gap,
                         load_bounds(args.bounds) if args.bounds else {})
-        report = audit(load_manifest(args.manifest), config)
+        if args.lerobot_v3_info or args.lerobot_v3_episodes:
+            from .lerobot import load_parquet_preflight
+            if not args.lerobot_v3_info or not args.lerobot_v3_episodes or args.manifest.suffix.lower() != ".parquet":
+                raise InputError("LeRobot preflight requires a frame .parquet file and both --lerobot-v3-info/--lerobot-v3-episodes")
+            if args.camera or args.action:
+                raise InputError("LeRobot preflight derives named action/video metadata from info.json; camera file checks are not supported")
+            report = load_parquet_preflight(args.manifest,args.lerobot_v3_episodes,args.lerobot_v3_info,max_gap=config.max_gap,bounds=config.bounds)
+        else:
+            report = audit(load_manifest(args.manifest), config)
         serialized = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
         if args.report:
             # Avoid clobbering a source file or a previous audit.
@@ -39,7 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     except (InputError, OSError) as exc:
         print(f"robodatasetdoctor: {exc}", file=sys.stderr)
         return 2
-    print(serialized if args.json else human_report(report))
+    output = serialized if args.json else human_report(report)
+    if not args.json and "lerobot_v3" in report:
+        output += "\nDeclared video metadata ranges checked: " + str(report["lerobot_v3"]["valid_video_metadata_ranges"])
+    print(output)
     return 1 if report["summary"]["total"] else 0
 
 

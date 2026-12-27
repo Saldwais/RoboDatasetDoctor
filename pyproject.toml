@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatasetdoctor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline integrity audits for robot demonstration manifests"
 requires-python = ">=3.10"
 license = "MIT"
@@ -12,6 +12,9 @@ license-files = ["LICENSE"]
 readme = "README.md"
 authors = [{name = "Saleh Aldwais"}]
 dependencies = []
+
+[project.optional-dependencies]
+lerobot = ["pyarrow>=12"]
 
 [project.scripts]
 robodatasetdoctor = "robodatasetdoctor.__main__:main"

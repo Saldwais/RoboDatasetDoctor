@@ -148,3 +148,15 @@ python -m unittest discover -s tests -v
 
 The repository includes a GitHub Actions configuration to repeat tests and
 exercise the two CLI examples on Python 3.10–3.13.
+
+## LeRobot v3 native data preflight (v0.2.0)
+
+Optional PyArrow support: `python -m pip install '.[lerobot]'`. The existing CSV/JSON audit has no new required dependency.
+
+For a **complete single-shard** LeRobot v3 dataset, supply the frame and episode metadata Parquet files and its info.json, for example:
+
+```sh
+python -m robodatasetdoctor frames.parquet --lerobot-v3-info info.json --lerobot-v3-episodes episodes.parquet --max-gap .05 --json
+```
+
+The read-only preflight derives the required action-vector names and optional state-vector dimensions from explicitly declared features. It checks vector width and finite values, contiguous global indices, per-episode frame ordering, total frame/episode counts, exact episode range membership, and declared video index/time-range metadata; duration tolerance is one nominal frame (length/fps). Input SHA-256 values are reported for reproducibility. `--bounds` may supply bounds for declared action channels. `--action` and `--camera` are rejected in this mode; no implied camera file or footage checks. Multi-shard/partial datasets are not supported by this complete single-shard preflight. No video files, images, drivers or hardware are opened; synchronization and actual motion remain unverified. See the older [LeRobot validation](validation/lerobot-public-recordings.md) for pinned public artifacts.

@@ -1,5 +1,7 @@
 # RoboDatasetDoctor
 
+![RoboDatasetDoctor marketing illustration](docs/marketing/project-cover.jpg)
+
 **Catch bad robot demonstration metadata before training.**
 
 Robotic demonstration data can look complete while containing repeated

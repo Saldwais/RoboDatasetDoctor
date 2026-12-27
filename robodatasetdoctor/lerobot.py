@@ -22,6 +22,11 @@ def _names(spec, label):
     if not isinstance(spec, dict):
         raise InputError(f"missing feature {label}")
     shape, names = spec.get("shape"), spec.get("names")
+    # Legacy-converted ALOHA datasets group motor names under a single
+    # "motors" key. Accept exactly this unambiguous variant; do not infer
+    # ordering across arbitrary groups, unnamed features or nested dimensions.
+    if isinstance(names, dict) and set(names) == {"motors"}:
+        names = names["motors"]
     if (not isinstance(shape, list) or len(shape) != 1
         or type(shape[0]) is not int or shape[0] <= 0
         or not isinstance(names, list) or len(names) != shape[0]

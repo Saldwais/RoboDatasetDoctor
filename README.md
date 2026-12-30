@@ -164,3 +164,15 @@ python -m robodatasetdoctor frames.parquet --lerobot-v3-info info.json --lerobot
 ```
 
 The read-only preflight derives the required action-vector names and optional state-vector dimensions from explicitly declared features. Supports a flat ordered names list or the exact single `{"motors": [...]}` group seen in legacy-converted ALOHA datasets, with the same width and uniqueness checks. See [ALOHA validation](validation/aloha-static-battery.md). It checks vector width and finite values, contiguous global indices, per-episode frame ordering, total frame/episode counts, exact episode range membership, and declared video index/time-range metadata; duration tolerance is one nominal frame (length/fps). Input SHA-256 values are reported for reproducibility. `--bounds` may supply bounds for declared action channels. `--action` and `--camera` are rejected in this mode; no implied camera file or footage checks. Multi-shard/partial datasets are not supported by this complete single-shard preflight. No video files, images, drivers or hardware are opened; synchronization and actual motion remain unverified. See the older [LeRobot validation](validation/lerobot-public-recordings.md) for pinned public artifacts.
+
+## Export whole clean episodes
+
+```sh
+python -m robodatasetdoctor examples/clean.csv --camera front --camera side --export-clean clean-episodes.json --report clean-audit.json
+```
+
+Writes CSV/JSON input as a new JSON manifest, retaining original row order and values for episodes with no findings. An episode with any finding is excluded entirely so the export does not create gaps inside a demonstration. Add `--export-allow-warnings` to retain episodes whose findings are all warnings; errors still exclude an episode. Rows without a valid episode ID are excluded. Existing files are never overwritten. The exit code still describes the original audit, so it remains 1 when the original input has findings. Camera files are not copied. This option does not support LeRobot Parquet preflight.
+
+## Latest verification
+
+On December 30, 2026, `python3 -m unittest discover -s tests -v`: **71/71 tests passed**. See [verification results](validation/2026-12-30-development.md). The export checks metadata only; it does not inspect image contents or control a robot.
